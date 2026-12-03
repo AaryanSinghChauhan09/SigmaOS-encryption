@@ -3,7 +3,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 /// Encryption manager for encryption and decryption operations
-/// Inspired by Linux cryptographic tools (LUKS, cryptsetup, gpg)
+/// SigmaOS-native component
 #[derive(Debug, Clone)]
 pub struct EncryptionManager {
     volumes: Vec<EncryptedVolume>,
