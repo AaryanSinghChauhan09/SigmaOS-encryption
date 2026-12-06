@@ -3,6 +3,7 @@
 #![warn(missing_docs)]
 
 pub mod crypto;
+/// Volume/key state machine for encrypted volumes.
 pub mod sigmaencryptionmanager;
 
 use thiserror::Error;

@@ -23,12 +23,16 @@ pub const SALT_LEN: usize = 16;
 /// Errors from the crypto layer.
 #[derive(Debug, thiserror::Error)]
 pub enum CryptoError {
+    /// Cipher has no AEAD implementation in this component.
     #[error("unsupported cipher for AEAD: {0:?}")]
     UnsupportedCipher(CipherAlgorithm),
+    /// Authentication tag or key mismatch — data rejected.
     #[error("decryption failed (bad key or corrupted data)")]
     DecryptFailed,
+    /// Key material must be exactly 32 bytes.
     #[error("key must be 32 bytes, got {0}")]
     BadKeyLen(usize),
+    /// Underlying AEAD primitive error.
     #[error("cipher error: {0}")]
     Cipher(String),
 }
