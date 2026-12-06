@@ -34,31 +34,83 @@ pub struct EncryptionKey {
 /// Cipher algorithm
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CipherAlgorithm {
+    /// AES-256 in XTS mode (disk encryption).
     Aes256,
+    /// AES-128 in XTS mode (disk encryption).
     Aes128,
+    /// ChaCha20 stream cipher.
     ChaCha20,
+    /// Twofish block cipher.
     Twofish,
+    /// Serpent block cipher.
     Serpent,
 }
 
 /// Key type
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyType {
+    /// Key derived from a user passphrase.
     Passphrase,
+    /// Key loaded from a key file on disk.
     KeyFile,
+    /// Key held in a hardware/token device.
     Token,
 }
 
 /// Volume state
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VolumeState {
+    /// Volume is locked; data inaccessible.
     Locked,
+    /// Volume is unlocked but not mounted/active.
     Unlocked,
+    /// Volume is unlocked and active.
     Active,
+    /// Volume is deactivated.
     Inactive,
 }
 
+impl EncryptedVolume {
+    /// Volume name.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Backing device path.
+    pub fn device_path(&self) -> &str {
+        &self.device_path
+    }
+
+    /// Cipher algorithm protecting the volume.
+    pub fn cipher(&self) -> CipherAlgorithm {
+        self.cipher
+    }
+}
+
+impl EncryptionKey {
+    /// Key name.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Key type.
+    pub fn key_type(&self) -> KeyType {
+        self.key_type
+    }
+
+    /// Cipher algorithm the key is used with.
+    pub fn algorithm(&self) -> CipherAlgorithm {
+        self.algorithm
+    }
+
+    /// Key size in bits.
+    pub fn key_size_bits(&self) -> u32 {
+        self.key_size_bits
+    }
+}
+
 impl EncryptionManager {
+    /// Create an empty manager.
     pub fn new() -> Self {
         Self {
             volumes: Vec::new(),
