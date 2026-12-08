@@ -11,7 +11,7 @@ pub struct EncryptionManager {
 }
 
 /// An encrypted volume
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EncryptedVolume {
     id: String,
     name: String,
@@ -22,7 +22,7 @@ pub struct EncryptedVolume {
 }
 
 /// Encryption key
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EncryptionKey {
     id: String,
     name: String,
@@ -32,7 +32,7 @@ pub struct EncryptionKey {
 }
 
 /// Cipher algorithm
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum CipherAlgorithm {
     /// AES-256 in XTS mode (disk encryption).
     Aes256,
@@ -47,7 +47,7 @@ pub enum CipherAlgorithm {
 }
 
 /// Key type
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum KeyType {
     /// Key derived from a user passphrase.
     Passphrase,
@@ -58,7 +58,7 @@ pub enum KeyType {
 }
 
 /// Volume state
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum VolumeState {
     /// Volume is locked; data inaccessible.
     Locked,
@@ -71,6 +71,21 @@ pub enum VolumeState {
 }
 
 impl EncryptedVolume {
+    /// Volume id.
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// Current state.
+    pub fn state(&self) -> VolumeState {
+        self.state
+    }
+
+    /// Bound key id, if unlocked with one.
+    pub fn key_id(&self) -> Option<&str> {
+        self.key_id.as_deref()
+    }
+
     /// Volume name.
     pub fn name(&self) -> &str {
         &self.name
@@ -88,6 +103,11 @@ impl EncryptedVolume {
 }
 
 impl EncryptionKey {
+    /// Key id.
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
     /// Key name.
     pub fn name(&self) -> &str {
         &self.name
@@ -294,6 +314,42 @@ impl EncryptionManager {
     /// Get key by ID
     pub fn get_key(&self, id: &str) -> Option<&EncryptionKey> {
         self.keys.iter().find(|k| k.id == id)
+    }
+
+    /// Persist volumes + keys as JSON.
+    pub fn save(&self, path: &std::path::Path) -> Result<(), String> {
+        #[derive(serde::Serialize)]
+        struct Dump<'a> {
+            volumes: &'a [EncryptedVolume],
+            keys: &'a [EncryptionKey],
+        }
+        let dump = Dump {
+            volumes: &self.volumes,
+            keys: &self.keys,
+        };
+        let json = serde_json::to_string_pretty(&dump).map_err(|e| e.to_string())?;
+        std::fs::write(path, json).map_err(|e| format!("{}: {e}", path.display()))
+    }
+
+    /// Load volumes + keys saved by [`Self::save`]. Missing file → empty.
+    pub fn load(path: &std::path::Path) -> Result<Self, String> {
+        #[derive(serde::Deserialize)]
+        struct Dump {
+            #[serde(default)]
+            volumes: Vec<EncryptedVolume>,
+            #[serde(default)]
+            keys: Vec<EncryptionKey>,
+        }
+        if !path.is_file() {
+            return Ok(Self::new());
+        }
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let d: Dump =
+            serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        Ok(Self {
+            volumes: d.volumes,
+            keys: d.keys,
+        })
     }
 }
 
