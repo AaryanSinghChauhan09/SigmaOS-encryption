@@ -1,6 +1,6 @@
 ---
 name: sigmaos-encryption-maintenance
-description: Maintain SigmaOS-encryption (system): AEAD encryption primitives (ChaCha20-Poly1305, AES-256-GCM, PBKDF2) and volume/key management
+description: "Maintain SigmaOS-encryption (system): AEAD encryption primitives (ChaCha20-Poly1305, AES-256-GCM, PBKDF2) and volume/key management"
 ---
 
 # SigmaOS-encryption Maintenance & Parity Skill
