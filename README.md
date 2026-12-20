@@ -1,6 +1,6 @@
 # SigmaOS-encryption
 
-No GitHub description is set; component scope remains unclassified.
+AEAD encryption primitives (ChaCha20-Poly1305, AES-256-GCM, PBKDF2) and volume/key management.
 
 - **Category:** Security
 - **Engine:** security
