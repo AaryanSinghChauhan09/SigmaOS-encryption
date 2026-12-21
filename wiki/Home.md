@@ -4,7 +4,7 @@ AEAD encryption primitives (ChaCha20-Poly1305, AES-256-GCM, PBKDF2) and volume/k
 
 ## Overview
 
-`SigmaOS-encryption` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-encryption` — AEAD encryption primitives (ChaCha20-Poly1305, AES-256-GCM, PBKDF2) and volume/key management. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
