@@ -3,7 +3,7 @@ name = "SigmaOS-encryption"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS encryption component"
+description = "AEAD encryption primitives (ChaCha20-Poly1305, AES-256-GCM, PBKDF2) and volume/key management"
 
 [lib]
 name = "encryption"
