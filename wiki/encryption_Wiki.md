@@ -4,7 +4,7 @@ AEAD encryption primitives (ChaCha20-Poly1305, AES-256-GCM, PBKDF2) and volume/k
 
 ## Component contract
 
-- **Provides:** aead-crypto, volume-key-manager, sigmaos-encryption
+- **Provides:** `aead-crypto`, `volume-key-manager`, `sigmaos-encryption`
 - **Maturity:** Implemented
 - **Language:** rust
 
